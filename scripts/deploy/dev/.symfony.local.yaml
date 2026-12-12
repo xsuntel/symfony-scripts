@@ -1,0 +1,47 @@
+# ----------------------------------------------------------------------------------------------------------------------
+# Local Web Server                                                                          PATH : "${PROJECT_PATH}"/app
+# ----------------------------------------------------------------------------------------------------------------------
+# Run the server in the background - root level since v5.12.0 ("http.daemon" is deprecated)
+daemon: true
+
+# Do not start workers - root level since v5.12.0 ("http.no_workers" is deprecated)
+no_workers: false
+
+http:
+  port: 8000
+  document_root: public/
+  passthru: index.php
+  #p12: ~/.config/symfony-cli/certs/default.p12
+  allow_http: true # Prevent auto-redirection from HTTP to HTTPS
+  no_tls: true # Use HTTP instead of HTTPS
+  daemon: true # Run the server in the background
+  use_gzip: true # Toggle GZIP compression
+
+# ----------------------------------------------------------------------------------------------------------------------
+# Local Domains                                                https://symfony.com/doc/current/setup/symfony_server.html
+# ----------------------------------------------------------------------------------------------------------------------
+
+#proxy:
+#  domains:
+#    - example.wip
+#    - example2.wip
+
+# ----------------------------------------------------------------------------------------------------------------------
+# Workers
+# ----------------------------------------------------------------------------------------------------------------------
+
+workers:
+  # >>>> Built-in Encore integration
+  #npm_encore_watch: ~
+
+  # >>>> Messenger consumer with file watching
+  #messenger_consume_async:
+  #    cmd: ['symfony', 'console', 'messenger:consume', 'async']
+  #    watch: ['config', 'src', 'templates', 'vendor/composer/installed.json']
+
+  # >>>> Custom commands
+  #build_spa:
+  #    cmd: ['npm', 'run', 'watch']
+
+  # >>>> Auto-start Docker Compose
+  #docker_compose: ~

@@ -1,0 +1,72 @@
+name: Composer Security Audit
+
+on:
+    schedule:
+        - cron: '0 12 * * 1' # Every Monday at 12:00 PM (Noon) UTC
+    workflow_dispatch:
+
+permissions:
+    contents: read
+
+# The Symfony application lives in app/ (see CLAUDE.md), not at the repository root
+defaults:
+    run:
+        working-directory: app
+
+jobs:
+    composer-audit:
+        runs-on: ubuntu-latest
+
+        steps:
+            - name: Checkout code
+              uses: actions/checkout@v6
+
+            # Extensions are needed so lock resolution does not fail on ext-* requirements
+            - name: Setup PHP
+              uses: shivammathur/setup-php@v2
+              with:
+                  php-version: '8.4'
+                  extensions: bcmath, ctype, iconv, intl, mbstring, pdo_pgsql, redis, amqp
+                  coverage: none
+                  tools: composer
+
+            # This wrapper repository may not contain the Symfony app yet — skip instead of failing
+            - name: Detect Composer files
+              id: detect
+              run: |
+                  if [[ -f composer.json ]]; then
+                      echo "has_manifest=true" >> "$GITHUB_OUTPUT"
+                  else
+                      echo "has_manifest=false" >> "$GITHUB_OUTPUT"
+                      echo "::notice::app/composer.json not found — skipping Composer audit"
+                  fi
+                  if [[ -f composer.lock ]]; then
+                      echo "has_lock=true" >> "$GITHUB_OUTPUT"
+                  else
+                      echo "has_lock=false" >> "$GITHUB_OUTPUT"
+                  fi
+
+            # app/composer.lock is gitignored, so resolve one without installing or running package code
+            - name: Resolve composer.lock
+              if: steps.detect.outputs.has_manifest == 'true' && steps.detect.outputs.has_lock == 'false'
+              run: composer update --no-install --no-scripts --no-plugins --no-progress
+
+            - name: Run Composer audit
+              if: steps.detect.outputs.has_manifest == 'true'
+              run: composer audit --locked --format=plain
+
+#            - name: Notify Slack on failure
+#              if: failure()
+#              uses: slackapi/slack-github-action@v3.0.3
+#              with:
+#                  method: chat.postMessage
+#                  token: ${{ secrets.SLACK_TOKEN }}
+#                  payload: |
+#                      channel: <CHANNEL_ID>
+#                      username: "Composer Audit Failed"
+#                      icon_emoji: ":rotating_light:"
+#                      text: |
+#                          Repo: ${{ github.repository }}
+#                          Branch: ${{ github.ref_name }}
+#
+#                          <${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}|View details>
