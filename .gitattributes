@@ -1,0 +1,42 @@
+# .gitattributes
+# https://git-scm.com/docs/gitattributes
+
+# 1. Normalize line endings by default (Unix LF)
+* text=auto eol=lf
+
+# 2. Explicit line endings for source code (PSR-12 requires LF)
+*.php text eol=lf
+*.twig text eol=lf
+*.yaml text eol=lf
+*.yml text eol=lf
+*.json text eol=lf
+*.js text eol=lf
+*.css text eol=lf
+*.scss text eol=lf
+*.md text eol=lf
+
+# 3. Windows-only scripts
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# 4. Binary assets (no line-ending conversion, no text diff)
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.webp binary
+*.ttf binary
+*.woff binary
+*.woff2 binary
+
+# 5. Leave development files out of Composer / git archive output
+/.github export-ignore
+/.gitattributes export-ignore
+/.gitignore export-ignore
+/.editorconfig export-ignore
+/.prettierrc.json export-ignore
+/.php-cs-fixer.dist.php export-ignore
+/phpstan.neon export-ignore
+/phpunit.xml.dist export-ignore
+/tests export-ignore
